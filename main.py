@@ -120,6 +120,10 @@ class CipherApp:
         string = self.text_entry.get().upper()
         keyword = self.key_entry.get().upper()
 
+        if not keyword.strip():
+            self.add_line("Error: please enter a key before encoding or decoding.")
+            return
+
         key = generateKey(string, keyword)
 
         if choice == 'E':
@@ -144,6 +148,8 @@ class CipherApp:
         self.text_output.config(state=tk.DISABLED)  # Disable editing again
 
 def generateKey(string, key):
+    if not key:
+        raise ValueError("Key must not be empty")
     key = list(key)
     if len(string) == len(key):
         return key
