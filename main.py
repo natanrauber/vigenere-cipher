@@ -155,6 +155,11 @@ def generateKey(string, key):
 def cipherText(string, key):
     cipher_text = []
     for i in range(len(string)):
+        if not 'A' <= string[i] <= 'Z':
+            # Non-alphabetic characters (spaces, punctuation, digits)
+            # pass through unchanged so the text round-trips.
+            cipher_text.append(string[i])
+            continue
         x = (ord(string[i]) + ord(key[i])) % 26
         x += ord('A')
         cipher_text.append(chr(x))
@@ -163,6 +168,11 @@ def cipherText(string, key):
 def originalText(cipher_text, key):
     orig_text = []
     for i in range(len(cipher_text)):
+        if not 'A' <= cipher_text[i] <= 'Z':
+            # Non-alphabetic characters (spaces, punctuation, digits)
+            # pass through unchanged so the text round-trips.
+            orig_text.append(cipher_text[i])
+            continue
         x = (ord(cipher_text[i]) - ord(key[i]) + 26) % 26
         x += ord('A')
         orig_text.append(chr(x))
