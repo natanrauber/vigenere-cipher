@@ -130,17 +130,20 @@ class CipherApp:
             self.add_line(f"Decoded: {original_text}")
 
     def add_line(self, line):
-        # Add a line to the text output and remove the oldest line if there are more than 5 lines
-        current_content = self.text_output.get("1.0", tk.END)
-        lines = current_content.split("\n")[:-1]  # Remove the last empty line
-        if len(lines) >= 2:
-            # Remove the oldest line
-            self.text_output.config(state=tk.NORMAL)  # Enable editing temporarily
-            self.text_output.delete("1.0", f"{len(lines[0]) + 1}.{len(lines[1])}")
-            self.text_output.config(state=tk.DISABLED)  # Disable editing again
-        # Add the new line
+        # Add a line to the text output and remove the oldest lines if there
+        # are more than MAX_LINES lines, keeping the most recent ones.
+        MAX_LINES = 5
         self.text_output.config(state=tk.NORMAL)  # Enable editing temporarily
         self.text_output.insert(tk.END, f"{line}\n")
+        # "end-1c" excludes the implicit trailing newline Tk always keeps
+        # at the end of the widget, and splitlines() counts only real lines.
+        lines = self.text_output.get("1.0", "end-1c").splitlines()
+        if len(lines) > MAX_LINES:
+            # Delete only the oldest lines beyond the limit. Tk text indices
+            # are "line.column", so deleting up to "<excess + 1>.0" removes
+            # exactly the first `excess` lines.
+            excess = len(lines) - MAX_LINES
+            self.text_output.delete("1.0", f"{excess + 1}.0")
         self.text_output.config(state=tk.DISABLED)  # Disable editing again
 
 def generateKey(string, key):
