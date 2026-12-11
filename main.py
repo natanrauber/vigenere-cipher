@@ -1,16 +1,36 @@
+import os
+import sys
 import tkinter as tk
-from ctypes import byref, c_int, sizeof, windll
+from ctypes import byref, c_int, sizeof
+
+if sys.platform == "win32":
+    # windll only exists on Windows; importing it on Linux/macOS raises
+    # ImportError and kills the app before the UI ever appears.
+    from ctypes import windll
 
 # Initialize Tkinter
 root = tk.Tk()
 root.title("Vigenere Cipher")
-root.iconbitmap("cipher.ico")
+# Resolve the icon relative to this script, not the working directory, and
+# fall back to the PNG on platforms where Tk cannot use a .ico file.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+try:
+    root.iconbitmap(os.path.join(BASE_DIR, "cipher.ico"))
+except tk.TclError:
+    try:
+        _icon_image = tk.PhotoImage(file=os.path.join(BASE_DIR, "cipher.png"))
+        root.iconphoto(True, _icon_image)
+    except tk.TclError:
+        pass  # No usable icon on this platform; run without one.
 root.configure(bg='black')
 
-HWND = windll.user32.GetParent(root.winfo_id())
-windll.dwmapi.DwmSetWindowAttribute(HWND, 35, byref(c_int(0x00800080)), sizeof(c_int))
-windll.dwmapi.DwmSetWindowAttribute(HWND, 36, byref(c_int(0x00FFFFFF)), sizeof(c_int))
-windll.dwmapi.DwmSetWindowAttribute(HWND, 34, byref(c_int(0x00FF00FF)), sizeof(c_int))
+if sys.platform == "win32":
+    # DWM window attributes (dark title bar / border colours) are
+    # Windows-only; skip them on Linux/macOS.
+    HWND = windll.user32.GetParent(root.winfo_id())
+    windll.dwmapi.DwmSetWindowAttribute(HWND, 35, byref(c_int(0x00800080)), sizeof(c_int))
+    windll.dwmapi.DwmSetWindowAttribute(HWND, 36, byref(c_int(0x00FFFFFF)), sizeof(c_int))
+    windll.dwmapi.DwmSetWindowAttribute(HWND, 34, byref(c_int(0x00FF00FF)), sizeof(c_int))
 
 class CipherApp:
     def __init__(self, master):
